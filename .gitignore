@@ -1,0 +1,38 @@
+# Python environments and bytecode
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Company workbooks and generated reports
+/input/
+/output/
+*.xlsx
+*.xlsm
+*.xlsb
+
+# Temporary files and application caches
+.cache/
+cache/
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.log
+
+# Local IDE and operating-system settings
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db

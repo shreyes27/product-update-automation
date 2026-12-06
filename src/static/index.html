@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Update Automation</title>
+  <style>
+    :root { color-scheme: light; --ink:#172b4d; --muted:#607086; --line:#dbe3ec; --blue:#1769aa; --blue-dark:#0e4f85; --pale:#f4f8fc; --green:#16805d; --amber:#8a5a00; --red:#b42318; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f2f5f9; color:var(--ink); font:15px/1.5 "Segoe UI",Arial,sans-serif; }
+    header { background:#fff; border-bottom:1px solid var(--line); }
+    .top { max-width:1120px; margin:auto; padding:24px 26px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .logo { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#2783c6,#124b79); font-size:21px; font-weight:700; }
+    h1 { margin:0; font-size:21px; letter-spacing:-.2px; }
+    .subtitle { color:var(--muted); margin-top:2px; font-size:13px; }
+    .local { display:flex; align-items:center; gap:8px; color:#245d48; background:#edf8f2; border:1px solid #d2ecdc; padding:7px 11px; border-radius:99px; font-size:12px; font-weight:600; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#23a26d; }
+    main { max-width:1120px; margin:26px auto 52px; padding:0 26px; }
+    .intro { margin-bottom:20px; }
+    .intro h2 { margin:0 0 5px; font-size:20px; }
+    .intro p { margin:0; color:var(--muted); }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:15px; box-shadow:0 5px 18px #17324d0a; padding:22px; }
+    .upload-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .upload-card { border:1px solid var(--line); background:#fbfdff; border-radius:12px; padding:17px; min-width:0; }
+    .upload-card label { display:block; font-weight:650; margin-bottom:5px; }
+    .help { color:var(--muted); font-size:13px; min-height:39px; margin-bottom:12px; }
+    input[type=file] { width:100%; font:inherit; font-size:13px; color:var(--muted); }
+    input[type=file]::file-selector-button { border:1px solid #cad6e2; background:#fff; border-radius:7px; color:var(--ink); padding:8px 11px; margin-right:10px; font-weight:600; cursor:pointer; }
+    .actions { display:flex; align-items:center; gap:14px; margin-top:20px; flex-wrap:wrap; }
+    button { border:0; background:var(--blue); color:#fff; padding:11px 17px; border-radius:9px; font:600 14px "Segoe UI",Arial,sans-serif; cursor:pointer; box-shadow:0 3px 8px #1769aa25; }
+    button:hover:not(:disabled) { background:var(--blue-dark); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .hint { font-size:12px; color:var(--muted); }
+    #status { display:none; margin-top:17px; border-radius:9px; padding:12px 14px; white-space:pre-wrap; }
+    #status.info { display:block; color:#174b73; background:#eef7ff; border:1px solid #cfe5f7; }
+    #status.error { display:block; color:#8b211b; background:#fff2f0; border:1px solid #f2d1cd; }
+    #status.success { display:block; color:#176044; background:#effaf4; border:1px solid #d0efdc; }
+    .spinner { display:inline-block; width:15px; height:15px; border:2px solid #b8d4e9; border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-3px; margin-right:8px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    #results { display:none; margin-top:22px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    h3 { margin:0; font-size:17px; }
+    .run-id { color:var(--muted); font-size:12px; }
+    .metrics { display:grid; grid-template-columns:repeat(6,minmax(110px,1fr)); gap:10px; margin:16px 0 20px; }
+    .metric { border:1px solid var(--line); border-radius:10px; background:#fff; padding:13px; }
+    .metric strong { display:block; font-size:23px; line-height:1.2; }
+    .metric span { color:var(--muted); font-size:12px; }
+    .stock-note { border-left:3px solid #d69a1f; background:#fff9eb; color:#6d4b0a; padding:11px 13px; border-radius:5px; font-size:13px; margin:0 0 18px; }
+    .downloads { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px; }
+    .downloads a { text-decoration:none; color:#135b91; border:1px solid #c9dceb; background:#f5faff; border-radius:8px; padding:9px 12px; font-size:13px; font-weight:600; }
+    .downloads a:hover { background:#eaf5ff; }
+    .record-list { display:grid; gap:0; }
+    .record-group { --decision-columns:minmax(150px,1.35fr) minmax(125px,1fr) minmax(125px,1fr) minmax(190px,1.6fr); display:grid; gap:8px; padding:12px 0; }
+    .record-group + .record-group { border-top:1px solid var(--line); margin-top:6px; padding-top:17px; }
+    .record-group.manual { margin:12px 0 4px; padding:13px; border:1px solid #f0e1bc; border-radius:10px; background:#fffaf0; }
+    .record-group.unmatched { border-top-color:#ccd7e2; }
+    .record-group-title { margin:0; font-size:14px; font-weight:650; }
+    .record-columns { display:grid; grid-template-columns:var(--decision-columns); align-items:center; gap:14px; min-width:0; }
+    .record-columns-head { padding:0 13px; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.045em; text-transform:uppercase; }
+    details.record { border:1px solid var(--line); border-radius:9px; background:#fff; overflow:hidden; }
+    details.record summary { display:grid; grid-template-columns:var(--decision-columns); align-items:center; gap:14px; cursor:pointer; list-style:none; padding:11px 13px; transition:background-color 180ms ease; }
+    details.record summary:hover { background:#d8e6ff; }
+    details.record summary::-webkit-details-marker { display:none; }
+    .pill { font-size:11px; font-weight:700; padding:3px 8px; border-radius:99px; white-space:nowrap; }
+    .pill.auto { color:#126046; background:#e6f6ed; }
+    .pill.review { color:#785208; background:#fff3d8; }
+    .pill.unmatched { color:#536175; background:#edf1f5; }
+    .record-name { min-width:0; font-weight:650; overflow-wrap:anywhere; }
+    .record-value { min-width:0; color:#46566c; font-size:13px; overflow-wrap:anywhere; }
+    .record-candidate { display:grid; gap:2px; min-width:0; }
+    .record-meta { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+    .record-body { padding:0 14px 14px; color:#46566c; font-size:13px; }
+    .record-body p { margin:5px 0; }
+    .candidate { border-left:2px solid #d6e5f2; padding:5px 10px; margin:7px 0; }
+    footer { color:#748195; font-size:12px; text-align:center; margin-top:20px; }
+    @media(max-width:820px) { .metrics { grid-template-columns:repeat(3,1fr); } }
+    @media(max-width:760px) { .record-group { --decision-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.2fr); gap:8px; } .record-columns { gap:8px; } .record-columns-head { font-size:9px; } details.record summary { gap:8px; } }
+    @media(max-width:640px) { .top,main { padding-left:16px; padding-right:16px; } .top { align-items:flex-start; } .local { font-size:0; padding:9px; } .upload-grid { grid-template-columns:1fr; } .help { min-height:0; } .metrics { grid-template-columns:repeat(2,1fr); } .record-group { --decision-columns:minmax(0,1fr) minmax(0,1fr); } .record-columns { gap:8px 12px; } .record-columns-head { font-size:9px; } details.record summary { gap:8px 12px; } .record-value { font-size:12px; } .section-head { align-items:flex-start; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand"><div class="logo" aria-hidden="true">P</div><div><h1>Product Update Automation</h1><div class="subtitle">Local catalogue matching and update review</div></div></div>
+      <div class="local"><span class="dot"></span> Runs on this computer</div>
+    </div>
+  </header>
+  <main>
+    <section class="intro"><h2>Start an update</h2><p>Choose the catalogue and farmer extract workbooks. Review the match results before using the generated files.</p></section>
+    <section class="panel" aria-label="Workbook uploads">
+      <form id="upload-form">
+        <div class="upload-grid">
+          <div class="upload-card">
+            <label for="product-file">Product Catalogue</label>
+            <div class="help">Upload <strong>Product.xlsx</strong> with the Products worksheet. Maximum 10 MB.</div>
+            <input id="product-file" name="product_file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          </div>
+          <div class="upload-card">
+            <label for="farmer-file">Farmer Extract</label>
+            <div class="help">Upload <strong>Farmer_Extract.xlsx</strong> with the Product Orders worksheet. Maximum 10 MB.</div>
+            <input id="farmer-file" name="farmer_file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          </div>
+        </div>
+        <div class="actions"><button id="run-button" type="submit">Run Automation</button><span class="hint">Original uploaded files are used as read-only inputs.</span></div>
+      </form>
+      <div id="status" role="status" aria-live="polite"></div>
+    </section>
+    <section id="results" aria-live="polite">
+      <div class="section-head"><div><h3>Run summary</h3><div id="run-id" class="run-id"></div></div></div>
+      <div id="metrics" class="metrics"></div>
+      <div id="stock-note" class="stock-note"></div>
+      <div id="downloads" class="downloads" aria-label="Download generated workbooks"></div>
+      <div class="panel"><div class="section-head"><h3>Product decisions</h3><span class="hint">Expand a row to see the match and update details.</span></div><div id="records" class="record-list"></div></div>
+    </section>
+    <footer>Product Update Automation · Local processing · Stock changes require an explicitly configured compatible unit</footer>
+  </main>
+  <script>
+    const form = document.getElementById('upload-form');
+    const button = document.getElementById('run-button');
+    const statusBox = document.getElementById('status');
+    const results = document.getElementById('results');
+    const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined && text !== null) node.textContent = text; return node; };
+    function setStatus(kind, message, loading=false) { statusBox.className=kind; statusBox.replaceChildren(); if (loading) statusBox.append(el('span','spinner')); statusBox.append(document.createTextNode(message)); }
+    function metric(label, value) { const card=el('div','metric'); card.append(el('strong','',String(value))); card.append(el('span','',label)); return card; }
+    function showResults(data) {
+      document.getElementById('run-id').textContent=`Run ${data.run_id}`;
+      const s=data.summary; const metrics=document.getElementById('metrics'); metrics.replaceChildren(
+        metric('Automatically matched',s.matched),metric('Manual review',s.manual_review),metric('Unmatched',s.unmatched),
+        metric('Price/MRP applied',s.price_mrp_updated),metric('Stock updated',s.stock_updated),metric('Stock blocked',s.stock_blocked));
+      const note=document.getElementById('stock-note');
+      note.textContent=s.stock_blocked ? `${s.stock_blocked} stock update(s) are blocked because a compatible stock unit is not configured or validated. Updated quantities use Delivered Qnty; for configured assignment items, compatible units are an assumption not verified by workbook metadata.` : (s.stock_updated ? `${s.stock_updated} stock update(s) used Delivered Qnty directly. For configured assignment items, compatible existing-stock units are assumed and are not verified by workbook metadata.` : 'No stock updates were needed.');
+      const downloads=document.getElementById('downloads'); downloads.replaceChildren();
+      [['Updated_Product.xlsx','Updated Product'],['Matching_Report.xlsx','Matching Report'],['Update_Audit_Report.xlsx','Update Audit Report']].forEach(([file,label])=>{const a=el('a','',`Download ${label}`);a.href=data.downloads[file];a.download=file;downloads.append(a);});
+      const list=document.getElementById('records'); list.replaceChildren();
+      const groups=[
+        ['Matched products','matched',data.records.filter(item=>item.match_status==='AUTO_MATCHED')],
+        ['Manual review','manual',data.records.filter(item=>item.match_status==='MANUAL_REVIEW'||item.match_status==='BLOCKED_INVALID_INPUT')],
+        ['Unmatched products','unmatched',data.records.filter(item=>item.match_status==='UNMATCHED')]
+      ];
+      groups.forEach(([title,groupClass,items])=>{
+        if(!items.length) return;
+        const group=el('section',`record-group ${groupClass}`);
+        group.append(el('h4','record-group-title',`${title} · ${items.length}`));
+        const headings=el('div','record-columns record-columns-head');
+        ['Farmer product','Match decision','Status','Catalogue candidate'].forEach(label=>headings.append(el('span','',label)));
+        group.append(headings);
+        items.forEach(item=>{
+          const row=el('details','record'); const summary=el('summary');
+          const statusClass=item.match_status==='AUTO_MATCHED'?'auto':item.match_status==='UNMATCHED'?'unmatched':'review';
+          summary.append(el('span','record-name',item.farmer_product||'Unnamed product'));
+          summary.append(el('span',`pill ${statusClass}`,item.classification));
+          summary.append(el('span','record-value',item.match_status));
+          const candidate=el('span','record-candidate');
+          candidate.append(el('span','record-value',item.catalogue_product||'—'));
+          candidate.append(el('span','record-meta',item.catalogue_row?`Row ${item.catalogue_row} · ${item.confidence}% · ID ${item.product_id} · code ${item.item_code}`:'No catalogue candidate'));
+          summary.append(candidate); row.append(summary);
+          const body=el('div','record-body');
+          body.append(el('p','',item.reason||''));
+          if(item.catalogue_product) body.append(el('p','',`Candidate: ${item.catalogue_product} · product_id ${item.product_id} · item_code ${item.item_code}`));
+          body.append(el('p','',`Price/MRP: ${item.price_status} · ${item.old_sale_price ?? '—'} → ${item.proposed_sale_price ?? '—'} / ${item.old_mrp ?? '—'} → ${item.proposed_mrp ?? '—'}`));
+          body.append(el('p','',`Stock: ${item.stock_status} · ${item.stock_reason}`));
+          if(item.count_validation) body.append(el('p','',`Count of Pack validation: ${item.count_validation}`));
+          if(item.candidates.length>1 || item.match_status==='MANUAL_REVIEW') item.candidates.forEach(c=>{const line=el('div','candidate',`Catalogue row ${c.catalogue_row}: ${c.parent_product_name}${c.child_product_name?` — ${c.child_product_name}`:''} · ${c.confidence}% · unit ${c.unit_compatible?'compatible':'not established'} · size ${c.size_match?'matches':'not resolved'}`);body.append(line);});
+          row.append(body); group.append(row);
+        });
+        list.append(group);
+      });
+      results.style.display='block';
+    }
+    form.addEventListener('submit', async event=>{
+      event.preventDefault(); results.style.display='none'; button.disabled=true; button.textContent='Processing…';
+      setStatus('info','Validating both workbooks and running the matching workflow. Please keep this page open.',true);
+      try {
+        const response=await fetch('/api/run',{method:'POST',body:new FormData(form)});
+        const payload=await response.json();
+        if(!response.ok){
+          const detail=payload.detail; const message=typeof detail==='string'?detail:(detail?.message||'The upload could not be processed.');
+          setStatus('error',message);
+          if(detail?.downloads){const links=el('div','downloads');[['Updated_Product.xlsx','Updated Product'],['Matching_Report.xlsx','Matching Report'],['Update_Audit_Report.xlsx','Update Audit Report']].forEach(([file,label])=>{const a=el('a','',`Download existing ${label}`);a.href=detail.downloads[file];a.download=file;links.append(a);});statusBox.append(links);}
+          return;
+        }
+        showResults(payload);
+        setStatus(payload.restored?'info':'success',payload.restored?'Previously processed results restored.':'Automation completed. Review manual matches and blocked stock updates before using the outputs.');
+      } catch(error) { setStatus('error',`Could not contact the local application. ${error.message||''}`); }
+      finally { button.disabled=false; button.textContent='Run Automation'; }
+    });
+  </script>
+</body>
+</html>

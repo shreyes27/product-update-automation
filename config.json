@@ -1,0 +1,19 @@
+{
+  "confidence_thresholds": {
+    "auto_update": 85,
+    "minimum_margin": 8,
+    "high_confidence": 95,
+    "minimum_name_score": 65
+  },
+  "stock_units_by_item_code": {
+    "DEMO-001": "Bundle",
+    "DEMO-002": "kg",
+    "DEMO-003": "Piece"
+  },
+  "unit_conversions": {
+    "kg->gm": 1000,
+    "gm->kg": 0.001,
+    "ltr->ml": 1000,
+    "ml->ltr": 0.001
+  }
+}
